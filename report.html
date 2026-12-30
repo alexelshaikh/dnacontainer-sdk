@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- script-src pins the inline viewer. Hash its exact UTF-8 contents between the script tags with LF line endings. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D2q6yVgQwUugef8BIXxW3rkxo5UpHf1nASrjtb/X1lU='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Benchmark report · DNAContainer SDK</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f2f5f6,#101d20);
+  --panel: light-dark(#fff,#182b30);
+  --ink: light-dark(#142f36,#f1f8f6);
+  --muted: light-dark(#506770,#b4caca);
+  --line: light-dark(#d3dee0,#385359);
+  --key: light-dark(#106b5e,#7ee1c1);
+  --contrast: light-dark(#fff,#09372d);
+  --tint: light-dark(#e4f5ef,#17433d);
+  --blue: light-dark(#3865bb,#92b8ff);
+  --orange: light-dark(#ac581e,#f8af6a);
+  --error: light-dark(#8a3026,#ffa99e);
+  font: 100%/1.5 "Segoe UI", system-ui, sans-serif;
+  background: var(--paper); color: var(--ink);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, p, h1, h2, h3, ul, dl, dd { margin: 0 }
+body { overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+main, header > div { width: min(1120px, 92%); margin: auto }
+main { padding-block: clamp(1.35rem,4vw,2.7rem) 4rem }
+header { background: #102e35; color: white; border-bottom: 3px solid #337b70 }
+header > div, nav, .brand, .local, button, .row, .choices, .launch { display: flex; align-items: center }
+header > div { flex-wrap: wrap; min-height: 4.25rem; padding-block: .7rem; gap: .75rem 1.4rem }
+.brand { gap: .5rem; font-size: 1.12rem; font-weight: 720; letter-spacing: -.04em }
+.brand small { padding-left: .55rem; border-left: 1px solid #48666b; color: #b6d6d4; font-weight: 550; letter-spacing: .04em }
+.local { gap: .35rem; margin-left: auto; font-size: .83rem; color: #abdfce }
+nav, .choices { flex-wrap: wrap; gap: .5rem }
+button, select { font: inherit; color: inherit; min-width: 0; cursor: pointer; border: 1px solid var(--line);
+  border-radius: .55rem; background: var(--panel); font-size: .9rem; font-weight: 600; padding: .6rem .9rem; min-height: 2.6rem }
+button { justify-content: center; gap: .55rem }
+button:hover, select:hover { background: var(--tint) }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+header button { color: #efffff; border-color: #537479; background: transparent; padding: .42rem .8rem; min-height: 2.25rem }
+header button:hover { background: #274c51 }
+header button:focus-visible { outline-color: #9ee8d7 }
+#theme { padding: .4rem; width: 2.35rem }
+#open { background: var(--key); border-color: var(--key); color: var(--contrast); min-height: 3rem; padding-inline: 1.2rem }
+#open:hover { filter: brightness(1.1) }
+svg { flex-shrink: 0; vertical-align: middle }
+code { font: .9em/1.5 ui-monospace, Consolas, monospace }
+h1 { font-size: clamp(1.9rem,4.2vw,3rem); line-height: 1.12; font-weight: 690; letter-spacing: -.045em; text-wrap: balance }
+h1:focus, h2:focus { outline: none }
+h2 { font-size: 1.28rem; letter-spacing: -.025em; font-weight: 660; line-height: 1.3 }
+.eyebrow { color: var(--key); text-transform: uppercase; margin-bottom: .6rem;
+  font-weight: 700; font-size: .75rem; letter-spacing: .12em }
+.hint, small { color: var(--muted); font-size: .87rem }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem;
+  padding: clamp(1rem, 2.55vw, 1.8rem); margin-block: 1.1rem; box-shadow: 0 .1rem .25rem #193b4310 }
+#welcome { width: min(61rem,100%); margin: clamp(1rem,8vh,6rem) auto }
+.welcome { display: grid; grid-template-columns: 1.4fr 1fr; overflow: hidden; padding: 0 }
+.intro { padding: clamp(1.4rem,4vw,3rem); min-width: 0 }
+.intro h1 { font-size: clamp(2.4rem,5vw,3.8rem); max-width: 12ch }
+.intro > p:not(.eyebrow) { margin-top: 1.15rem; color: var(--muted) }
+.launch { margin-block: 2rem 1rem; gap: .7rem; flex-wrap: wrap }
+.launch span { font-size: .9rem }
+.art { background: radial-gradient(ellipse at 70% 70%,#1c5f60,transparent 65%),#0e333d; display: grid; place-items: center }
+.art svg { width: 100%; max-height: 31rem }
+summary { color: var(--key); cursor: pointer; font-weight: 640; font-size: .92rem }
+details[open] > summary { margin-bottom: .65rem }
+#welcome details { margin: 1.5rem .3rem }
+#welcome details p { margin-block: .45rem }
+#message:not(:empty) { margin-bottom: 1rem; border-inline-start: .25rem solid var(--error); padding: .65rem 1rem;
+  background: var(--panel); color: var(--error) }
+body.drag::after { content: "Drop one SDK export here"; position: fixed; inset: .6rem; padding: 1rem;
+  display: grid; place-items: center; text-align: center; color: var(--key); font-weight: bold; font-size: 1.55rem;
+  background: color-mix(in srgb,var(--tint) 95%, transparent); border: .2rem dashed currentColor;
+  border-radius: 1.2rem; pointer-events: none; z-index: 1 }
+.row { justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap }
+.title { margin-bottom: 1.5rem }
+.title h1 { margin-bottom: .5rem }
+.title p:last-child { color: var(--muted); font-size: .95rem }
+#sdk-compatibility { margin-top: .5rem; color: var(--key); font-size: .9rem }
+#sdk-compatibility[data-compatibility=legacy] { background: var(--tint); padding: .6rem .8rem; border-radius: .4rem }
+.context { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; margin-top: .8rem; font-size: .88rem }
+.context strong { color: var(--key) }
+.controls { align-items: end; gap: 1rem }
+.control { display: grid; gap: .36rem }
+.control > span { font-size: .8rem; color: var(--muted); font-weight: 650 }
+.choices { gap: .2rem; padding: .22rem; border-radius: .65rem; background: var(--paper) }
+.choices button { font-size: .86rem; background: transparent; padding: .36rem .7rem; min-height: 2.15rem; border-color: transparent }
+.choices button:hover { border-color: var(--line) }
+.choices button[aria-pressed=true] { background: var(--panel); color: var(--key); border-color: var(--line); box-shadow: 0 1px 3px #27444917 }
+.choices button[aria-pressed=true]:only-child { background: transparent; color: var(--ink); border-color: transparent; box-shadow: none; cursor: default }
+.chart { margin-top: 1.3rem; border-top: 1px solid var(--line); padding-top: 1.25rem }
+.chart .row { margin-bottom: 1rem }
+.series, .ticks { display: grid; align-items: center; grid-template-columns: 12rem minmax(0,1fr) 11rem;
+  gap: .75rem 1.35rem; padding-block: .85rem }
+.ticks { padding: .3rem 0 0; color: var(--muted); font-size: .76rem }
+.ticks > div { grid-column: 2; display: flex; justify-content: space-between }
+.series strong { font-size: .96rem }
+.series small { display: block; font-size: .8rem }
+.series .value { text-align: right }
+.value strong { font-size: 1.15rem }
+.axis { height: 2rem; display: flex; align-items: center;
+  background: linear-gradient(to right,var(--line) 1px, transparent 1px) left center / 25% 100%;
+  border-right: 1px solid var(--line); position: relative }
+.bar { display: block; width: var(--value); height: .85rem; border-radius: 0 .25rem .25rem 0; background: var(--series) }
+.range .bar { opacity: .16 }
+.range::before, .range::after { content: ""; position: absolute; color: var(--series) }
+.range::before { left: var(--low); width: var(--span); height: .8rem; border-inline: 2px solid;
+  background: linear-gradient(currentColor,currentColor) center / 100% 2px no-repeat; box-sizing: border-box }
+.range::after { left: var(--value); width: .83rem; height: .83rem; transform: translateX(-50%) rotate(45deg);
+  background: currentColor; border-radius: .1rem; outline: 2px solid var(--panel) }
+[data-series="0"] { --series: var(--key) }
+[data-series="1"] { --series: var(--blue) }
+[data-series="2"] { --series: var(--orange) }
+.legend::before { content: ""; display: inline-block; vertical-align: .06em; margin-right: .42rem; width: .6rem;
+  height: .6rem; border-radius: 50%; background: var(--series) }
+.caption { margin-top: .9rem; padding-bottom: 1.05rem }
+.facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr));
+  gap: 1rem; padding: .95rem 1.15rem; border-radius: .65rem; background: var(--paper) }
+dt { color: var(--muted); font-size: .83rem; font-weight: 540 }
+dd { margin-block-start: .15rem; font-weight: 640 }
+.facts dd { font-size: 1.06rem }
+.notice { margin-top: .8rem; color: var(--muted); font-size: .85rem }
+.detail { margin-top: 1rem }
+.scroll { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; font-size: .87rem; text-align: left }
+caption { text-align: left; font-size: .85rem; color: var(--muted); margin: .4rem 0 .65rem }
+th, td { padding: .7rem .6rem; border-bottom: 1px solid var(--line); font-weight: 500; vertical-align: middle }
+thead th { border-bottom-color: var(--muted); font-size: .8rem; font-weight: 650; color: var(--muted) }
+.exact table { white-space: nowrap }
+.exact td { text-align: right }
+.exact th:not(:first-child) { text-align: right }
+.workloads { table-layout: fixed }
+.workloads tr[aria-current] { background: var(--tint) }
+.workloads .bar { margin-top: .28rem; height: .31rem }
+.workloads button { display: block; text-align: left; padding: .15rem .25rem; border: none; background: transparent;
+  color: var(--key); text-decoration: underline; text-underline-offset: .17em; min-height: 2rem }
+.workloads button small { display: block; text-decoration: none; font-weight: 450; font-size: .8rem }
+.workloads button:hover { color: var(--ink) }
+.scaling-table { table-layout: fixed; margin-block: 1.15rem }
+.scaling-table caption { color: var(--series); font-weight: 680; font-size: 1rem }
+.scaling-table tr > :first-child { width: 13%; font-weight: 650 }
+.scaling-table tr > :nth-child(2) { width: 25% }
+.scaling-table tr > :nth-child(n+3) { text-align: right }
+.scaling-table .bar { height: .4rem; margin-top: .3rem }
+.table-controls { display: flex; flex-wrap: wrap; gap: .45rem }
+.flag { color: var(--orange); font-weight: 650 }
+.columns { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.1rem; margin-top: 1rem }
+.columns .panel { margin: 0; min-width: 0 }
+.columns h2 { margin-bottom: .95rem }
+.columns p, .columns li { font-size: .9rem; margin-top: .55rem }
+.checks { list-style: none; padding: 0; margin-bottom: 1.25rem }
+.checks li { display: flex; align-items: baseline; gap: .5rem }
+.checks li::before { content: "✓"; color: var(--key); font-weight: 700 }
+.definition { display: grid; gap: .65rem; margin: .65rem 0 }
+.definition > div { display: grid; grid-template-columns: minmax(7rem,30%) minmax(0,1fr); gap: .7rem;
+  border-top: 1px solid var(--line); padding-top: .55rem }
+.definition dd { margin: 0; font-size: .88rem; font-weight: 500; white-space: pre-wrap }
+.parameter { margin-top: .9rem; overflow-wrap: anywhere; break-inside: avoid }
+.parameter code { margin-inline-start: .4rem; color: var(--muted) }
+.parameter p { margin-bottom: .45rem }
+.parameter .definition { margin-top: .45rem }
+.hashes dd { font: .78rem/1.5 ui-monospace,Consolas,monospace; user-select: all }
+@media screen and (max-width: 920px) {
+  .series, .ticks { grid-template-columns: 10rem minmax(0,1fr) 9rem; gap: .65rem 1rem }
+  .choices button { padding-inline: .55rem }
+  .columns { grid-template-columns: minmax(0,1fr) }
+}
+@media screen and (max-width: 700px) {
+  main, header > div { width: calc(100% - 1.7rem) }
+  .brand { font-size: 1rem }
+  header > div { gap: .55rem }
+  nav { order: 2; width: 100% }
+  nav button { flex: auto; font-size: .82rem; padding-inline: .5rem }
+  .local { font-size: .76rem }
+  .welcome { grid-template-columns: minmax(0,1fr) }
+  #welcome { margin-block: 0 }
+  .intro h1 { max-width: none }
+  .art { height: 9.5rem; overflow: hidden; order: -1 }
+  .art svg { width: 100%; max-height: unset; align-self: center; grid-area: 1 / 1 }
+  .launch { margin-top: 1.2rem }
+  .launch button { width: 100% }
+  .control { width: 100% }
+  .choices button { flex: 1 1 auto }
+  #metrics:has(button:nth-child(5)) button { flex-basis: 30%; padding-inline: .33rem }
+  #input-size { width: 100% }
+  .series { grid-template-columns: minmax(0,1fr) minmax(0,1fr) }
+  .axis { grid-area: 2 / 1 / 3 / -1; height: 1.35rem; margin-inline: .4rem }
+  .ticks { display: block; padding: 0 .4rem }
+  .facts { grid-template-columns: repeat(2,minmax(0,1fr)); padding: .75rem }
+  .workloads thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .workloads, .workloads tbody, .workloads caption { display: block }
+  .workloads tr { display: grid; gap: .6rem; border-bottom: 1px solid var(--line); padding: .7rem .4rem }
+  .workloads :is(th,td) { padding: 0; border: 0 }
+  .workloads button { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-start }
+  .workloads td { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .25rem; font-size: .84rem }
+  .workloads td::before { content: attr(data-label); color: var(--muted) }
+  .workloads .bar { grid-column: 1 / -1; margin: 0 }
+  .scaling-table, .scaling-table caption { display: block }
+  .scaling-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .scaling-table tbody { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)) }
+  .scaling-table tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem;
+    background: var(--paper); border-radius: .65rem; padding: .8rem }
+  .scaling-table tr > :nth-child(n) { border: 0; padding: 0; text-align: left; width: auto }
+  .scaling-table tr > :first-child, .scaling-table tr > :nth-child(2) { grid-column: 1 / -1 }
+  .scaling-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: .79rem }
+  .table-controls { width: 100% }
+  .table-controls select { flex: 1 1 auto; padding-inline: .5rem }
+  .definition > div { grid-template-columns: 1fr; gap: .15rem }
+}
+@media print {
+  :root { color-scheme: light !important; background: white; font-size: 10pt; print-color-adjust: exact }
+  main { width: 100%; padding: 0 }
+  header, #message, #welcome, .controls, .table-controls, .interactive { display: none !important }
+  .panel { box-shadow: none; border-radius: 0; padding: .8rem }
+  .chart { border: 0; padding: 0; margin-top: 0 }
+  .columns { display: block }
+  .columns .panel { margin-bottom: .75rem }
+  .scroll { overflow: visible }
+  .exact table { white-space: normal }
+  tr, .series, .definition > div, .facts, .chart, .scaling-table { break-inside: avoid }
+  h2, summary, thead { break-after: avoid }
+  .workloads button { text-decoration: none; color: var(--ink) }
+  th, td { padding: .35rem }
+  .workloads button small { display: inline; margin-left: .4rem }
+  .workloads button { min-height: 0 }
+  .workloads .bar { height: .2rem; margin-top: .18rem }
+}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="#90e5ca" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M18 2 32 10V26L18 34 4 26V10Z"/><path d="M12 9c0 11 12 7 12 18M24 9c0 11-12 7-12 18M13 11h10M13 25h10" stroke="white"/>
+    </svg>
+    DNAContainer <small>SDK</small>
+  </div>
+  <div class="local">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/>
+    </svg> Offline
+  </div>
+  <nav aria-label="Report" hidden>
+    <button id="replace">Open another file</button><button id="print">Print report</button><button id="close">Close</button>
+  </nav>
+  <button id="theme" aria-label="Dark theme" title="Toggle dark theme">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/>
+    </svg>
+  </button>
+</div></header>
+<main>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <div id="message" role="alert"></div>
+  <noscript>Enable JavaScript in your browser to read the SDK export locally.</noscript>
+  <section id="welcome">
+    <div class="panel welcome">
+      <div class="intro">
+        <p class="eyebrow">DNAContainer Java SDK 0.5.0</p>
+        <h1>Benchmark report</h1>
+        <p>Compare your algorithm with the SDK references. Explore timing, memory allocation and frame counts across input sizes, then see how throughput changes with the CPU budget.</p>
+        <div class="launch">
+          <button id="open">
+            <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 19V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19l3-9h16l-3 9a1 1 0 0 1-1 1H4Z"/>
+            </svg>
+            Open submission.json
+          </button>
+          <span>or drop a file here</span>
+        </div>
+        <p class="hint">Open an SDK 0.5.0, 0.4.0, 0.2.0 or 0.1.0 export. Your file stays in this tab. The viewer reads the report without running the submitted code.</p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 400 460" fill="none">
+          <defs>
+            <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#80cbb7" opacity=".27"/></pattern>
+            <linearGradient id="glow"><stop stop-color="#4ca39d"/><stop offset=".5" stop-color="#d7fada"/><stop offset="1" stop-color="#52ceb2"/></linearGradient>
+            <g id="strand">
+              <path d="M0 0C0 108 200 108 200 0S400 -108 400 0" stroke="url(#glow)" stroke-width="6"/>
+              <path d="M0 0C0 -108 200 -108 200 0S400 108 400 0" stroke="#8abeee" stroke-width="5"/>
+              <path d="M9 -35v70M31 -59v118M58 -74v148M86 -80v160M114 -80v160M142 -74v148M169 -59v118M191 -35v70" stroke="#8fe7ce" stroke-width="2.6" opacity=".68" stroke-linecap="round"/>
+              <path d="M209 -35v70M231 -59v118M258 -74v148M286 -80v160M314 -80v160M342 -74v148M369 -59v118M391 -35v70" stroke="#8abeee" stroke-width="2.6" opacity=".68" stroke-linecap="round"/>
+              <circle cx="31" cy="59" r="6" fill="#e1fff2"/><circle cx="114" cy="-80" r="6" fill="#d2edff"/>
+              <circle cx="258" cy="74" r="6" fill="#d2edff"/><circle cx="342" cy="-74" r="6" fill="#e1fff2"/>
+            </g>
+          </defs>
+          <path fill="url(#grid)" d="M0 0h400v460H0Z"/>
+          <g transform="translate(200 230) rotate(-36)">
+            <use href="#strand" x="-600"/><use href="#strand" x="-200"/><use href="#strand" x="200"/>
+          </g>
+          <g stroke="#90e5ca" opacity=".7"><path d="M39 59h18m-9 -9v18m290 331h18m-9 -9v18"/><circle cx="80" cy="115" r="4"/><circle cx="322" cy="345" r="4"/></g>
+        </svg>
+      </div>
+    </div>
+    <details>
+      <summary>Where is my SDK export?</summary>
+      <p>The SDK prints the path after a successful export. By default, look in <code>target/&lt;ClassName&gt;/submission.json</code> in your Java module.</p>
+      <p>Open one SDK export up to 1 MiB. This viewer supports benchmark matrices v1 and v2.</p>
+    </details>
+  </section>
+  <article id="report" hidden></article>
+</main>
+<script>
+"use strict";
+// This page also works on file://. The only input is the file chosen by the reader.
+const byId = id => document.getElementById(id);
+function element(tag, text = "", className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+const categories = {
+  ENCODER: "File encoder", ECC: "Error correction", OPTIMISATION: "DNA optimisation", CONSTRAINT: "DNA constraint"
+};
+const references = {
+  ENCODER: "RotatingTre (SDK, portable v1)", ECC: "Triple repetition (SDK)",
+  OPTIMISATION: "Pair swap (SDK)", CONSTRAINT: "GC 40-60% (SDK)"
+};
+const secondaryReference = "Direct two-bit (SDK)";
+// Names, lengths and SHA-256 from BenchmarkProfile.samples() for sdk-synthetic-v2.
+const workloads = [
+  ["All byte values", 4096, "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193"],
+  ["Zeros", 4096, "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"],
+  ["Seeded random", 16384, "b14aa6f3eca04a11c0041359cb99e424681a3a75d8d9d92e755eb3c43f320537"],
+  ["All byte values small", 256, "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"],
+  ["All byte values large", 16384, "a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654"],
+  ["Zeros small", 256, "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1"],
+  ["Zeros large", 16384, "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe"],
+  ["Seeded random small", 256, "3429a59d86c9003c01186b7677f3146805504f4269074db4a1ee88c86e8ec7f4"],
+  ["Seeded random medium", 4096, "622925d5fe041cee43cc374cd445445b66f8ff70e13eb94873f1dd2eb00110ef"],
+  ["Alternating bits", 4096, "8c241b0a408362183f5e2539d631e05a40f0fe261d2183290f78b08a0783ff0f"],
+  ["Sparse bytes", 4096, "30be9ab05f2a6ac9d42147231cbb59cbacae69c34bc281c7ffd2ec9bb79a97d5"],
+  ["UTF-8 text", 4096, "f45c1aec530adece638e7bac26341543e01f0e037ebcc4eebe44286247ed6c5c"]
+];
+
+class ReportError extends Error {}
+function requireValue(condition, message = "Some benchmark measurements are missing or inconsistent.") {
+  if (!condition) throw new ReportError(message);
+}
+const integer = (n, min, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= min && n <= max;
+const label = s => typeof s === "string" && s.trim().length && s.length <= 120 &&
+  !/[\p{Cs}\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/u.test(s);
+async function digest(text) {
+  requireValue(window.crypto?.subtle, "Open this file directly in a modern browser with Web Crypto support.");
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, "0")).join("");
+}
+
+async function checkProfile(m) {
+  requireValue(m.profile === "sdk-synthetic-v2" && m.seed === 42 && typeof m.createdAt === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(m.createdAt) &&
+    Number.isFinite(Date.parse(m.createdAt)) && new Date(m.createdAt).toISOString().slice(0,19) === m.createdAt.slice(0,19),
+    "The SDK workload profile or export time is invalid.");
+  const c = m.config;
+  requireValue(c && Object.keys(c).length === 4 && integer(c.formatVersion, 1, 2147483647) &&
+    c.parallelism === 1 && c.width === m.width && c.parameters && typeof c.parameters === "object" &&
+    !Array.isArray(c.parameters), "The recorded configuration is incomplete.");
+  const keys = Object.keys(c.parameters).sort();
+  for (const key of keys) {
+    const value = c.parameters[key];
+    requireValue(/^[A-Za-z][A-Za-z0-9._-]{0,95}$/.test(key) && typeof value === "string" && value.length <= 1024 &&
+      !/[\p{Cs}\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u2028\u2029]/u.test(value));
+  }
+  const parameters = Object.fromEntries(keys.map(k => [k, c.parameters[k]]));
+  const json = JSON.stringify({formatVersion: c.formatVersion, width: c.width, parallelism: 1, parameters});
+  requireValue(m.configSha256 === await digest(json), "The SDK configuration checksum does not match.");
+  if (m.warmups === 12) checkParameters(m, keys);
+}
+
+function checkParameters({parameterSchema: schema, parameterChecks: cases, config}, keys) {
+  const text = (value, max) => typeof value === "string" && value.length <= max &&
+    !/[\p{Cs}\x00-\x1f\x7f-\x9f\u2028\u2029]/u.test(value);
+  const decimal = value => text(value, 20) && /^(?:0|-?[1-9]\d*)$/.test(value) &&
+    BigInt(value) >= -9223372036854775808n && BigInt(value) <= 9223372036854775807n;
+  const names = new Set(keys);
+  const utf8 = new TextEncoder();
+  requireValue(Array.isArray(schema) && schema.length <= 16 && schema.length === keys.length &&
+    utf8.encode(JSON.stringify(schema)).length <= 8192 &&
+    keys.reduce((size, k) => size + k.length + utf8.encode(config.parameters[k]).length, 0) <= 8192,
+    "The SDK parameter summary is inconsistent.");
+  // Match ParameterSchema.cases, including defaults and an undeclared parameter.
+  let expected = schema.length ? 2 : 0;
+  for (const p of schema) {
+    requireValue(p && Object.keys(p).length === 9 && names.delete(p.name) && text(p.label, 200) && p.label.trim() &&
+      text(p.defaultValue, 1024) && p.defaultValue === config.parameters[p.name] &&
+      text(p.unit, 32) && text(p.description, 400) && ["integer", "boolean", "string"].includes(p.type) &&
+      Array.isArray(p.choices) && p.choices.length <= 16 && p.choices.every(v => text(v, 1024)) &&
+      new Set(p.choices).size === p.choices.length && (!p.choices.length || p.type === "string"),
+      "The parameter definitions do not match the recorded settings.");
+    const value = p.defaultValue;
+    if (p.type === "integer") {
+      requireValue(decimal(value) &&
+        (p.minimum === null || decimal(p.minimum) && BigInt(value) >= BigInt(p.minimum)) &&
+        (p.maximum === null || decimal(p.maximum) && BigInt(value) <= BigInt(p.maximum)),
+        "A parameter is outside its declared range.");
+      expected++;
+      for (const bound of [p.minimum, p.maximum]) {
+        if (bound !== null) expected += bound === value ? 1 : 2;
+      }
+    } else {
+      requireValue(p.minimum === null && p.maximum === null);
+      if (p.type === "boolean") requireValue(value === "true" || value === "false");
+      if (p.choices.length) requireValue(p.choices.includes(value));
+      expected += p.type === "boolean" ? 2 : 1 + p.choices.length;
+    }
+  }
+  requireValue(cases === expected, "The SDK parameter check count is inconsistent.");
+}
+
+function checkMethod(method, m, matrixV2) {
+  const {frames, forwardNs, reverseNs, stats} = method;
+  requireValue(integer(frames, 1, 65536) && integer(forwardNs, 1) &&
+    (m.category === "CONSTRAINT" ? reverseNs === 0 : integer(reverseNs, 1)));
+  if (!m.runtime) return requireValue(stats === undefined);
+  requireValue(stats && integer(stats.allocatedBytes, -1));
+  for (const [phase, median] of [["forward", forwardNs], ["reverse", reverseNs]]) {
+    const lo = stats[phase + "MinNs"], hi = stats[phase + "MaxNs"];
+    requireValue(median === 0 ? lo === 0 && hi === 0 : integer(lo, 1, median) && integer(hi, median));
+    if (matrixV2) requireValue(integer(stats[phase + "MadNs"], 0, Math.max(median - lo, hi - median)));
+  }
+}
+
+function readRow(row, index, m, matrixV2) {
+  const [dataset, bytes, sha] = workloads[index];
+  requireValue(row?.dataset === dataset && row.bytes === bytes && (!matrixV2 || row.inputSha256 === sha),
+    "The benchmark inputs do not match the SDK profile.");
+  checkMethod(row, m, matrixV2);
+  requireValue(row.bases === row.frames * m.width);
+  if (m.category === "CONSTRAINT") requireValue(row.fault === "N/A" && integer(row.flagged, 0, row.frames));
+  else requireValue(row.flagged === -1 && ["Recovered","Rejected","Undetected"].includes(row.fault) &&
+    !(m.category === "ENCODER" && row.fault === "Undetected"));
+  const methods = [row];
+  if (m.reference) {
+    const first = {frames: row.referenceFrames, forwardNs: row.referenceForwardNs,
+      reverseNs: row.referenceReverseNs, stats: row.referenceStats};
+    checkMethod(first, m, matrixV2);
+    const capacity = m.category === "ECC" ? Math.floor(m.width / 3) : m.width;
+    if (m.category !== "ENCODER") requireValue(first.frames === Math.ceil(bytes * 4 / capacity));
+    methods.push(first);
+  } else requireValue(row.referenceFrames === 0 && row.referenceForwardNs === 0 &&
+    row.referenceReverseNs === 0 && row.referenceStats === undefined);
+  if (m.secondaryReference) {
+    requireValue(row.secondary?.frames === Math.ceil(bytes * 4 / m.width));
+    checkMethod(row.secondary, m, matrixV2);
+    methods.push(row.secondary);
+  } else requireValue(row.secondary === undefined);
+  requireValue(m.warmups === 12 ? row.batches === 1 || row.batches === 3 : row.batches === undefined);
+  return {methods, bytes, dataset, runs: m.runs * (row.batches ?? 1),
+    family: dataset.replace(/ (small|medium|large)$/, "")};
+}
+
+const currentSdk = "0.5.0";
+const versions = new Map([
+  ["dna-submission-v1", ["0.1.0"]], ["dna-submission-v2", ["0.2.0"]], ["dna-submission-v3", ["0.4.0", currentSdk]]
+]);
+const exportAgain = " Export your project again with SDK " + currentSdk + ".";
+
+function checkVersion(data) {
+  const version = data?.sdkVersion;
+  requireValue(data?.schema && version,
+    "Missing SDK version or export format. Choose the original submission.json." + exportAgain);
+  requireValue(typeof version === "string" && /^\d{1,9}\.\d{1,9}\.\d{1,9}$/.test(version),
+    "Invalid SDK version." + exportAgain);
+  requireValue([...versions.values()].some(list => list.includes(version)), "SDK " + version + " is unsupported here." + exportAgain);
+  const expected = versions.get(data.schema);
+  requireValue(expected, "Unknown SDK export format." + exportAgain);
+  requireValue(expected.includes(version),
+    "This format requires SDK " + expected.join(" or ") + " but the file specifies SDK " + version + "." + exportAgain);
+  return data.schema === "dna-submission-v3";
+}
+
+function checkScaling(m) {
+  const {scaling, checks, runtime, category} = m;
+  if (m.sdk !== currentSdk) {
+    requireValue(scaling === undefined, "This SDK version does not record CPU scaling.");
+    return;
+  }
+  const check = "Parallel output and cross-decoding";
+  requireValue(m.warmups === 12 && checks.at(-1) === check && checks.indexOf(check) === checks.length - 1 &&
+    Array.isArray(scaling) && integer(scaling.length, 1, 4), "The SDK CPU scaling checks are missing or incomplete.");
+  for (const [index, row] of scaling.entries()) {
+    requireValue(row && Object.keys(row).length === 5 && row.parallelism === 2 ** index &&
+      row.parallelism <= runtime.processors && integer(row.forwardNs, 1) &&
+      integer(row.forwardMadNs, 0, row.forwardNs) && (category === "CONSTRAINT"
+        ? row.reverseNs === 0 && row.reverseMadNs === 0
+        : integer(row.reverseNs, 1) && integer(row.reverseMadNs, 0, row.reverseNs)),
+      "The CPU scaling measurements are inconsistent.");
+  }
+}
+
+async function readReport(file) {
+  requireValue(file && /\.json$/i.test(file.name) && file.size > 0 && file.size <= 1024 * 1024,
+    "Choose one non-empty submission.json file up to 1 MiB.");
+  const data = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(await file.arrayBuffer()));
+  const matrixV2 = checkVersion(data);
+  requireValue(typeof data.testReport === "string", "The SDK test matrix is missing." + exportAgain);
+  const [header, json, suite, extra] = data.testReport.split(/\r?\n/, 4);
+  const format = matrixV2 ? "v2" : "v1";
+  requireValue(header === "DNAContainer SDK matrix " + format,
+    "SDK " + data.sdkVersion + " requires test matrix " + format + "." + exportAgain);
+  requireValue(data.testReport.length <= (matrixV2 ? 64000 : 8000) && extra === undefined &&
+    (suite === undefined || /^JUnit suite · tests [1-9]\d*, failures 0, errors 0, skipped 0\.$/.test(suite)),
+    "The SDK test matrix is missing or has an unsupported format.");
+  const m = JSON.parse(json);
+  requireValue(m?.sdk === data.sdkVersion, "The test matrix and export specify different SDK versions." + exportAgain);
+  requireValue(label(data.name) && label(data.algorithmId) && label(data.version) &&
+    typeof data.category === "string" && Object.hasOwn(categories, data.category) &&
+    m.algorithmId === data.algorithmId && m.version === data.version &&
+    m.category === data.category, "The benchmark and the exported algorithm do not match.");
+  requireValue(typeof data.source === "string" && data.source.trim() && data.sourceSha256 === m.sha256 &&
+    await digest(data.source.replaceAll("\r\n","\n")) === m.sha256,
+    "The source checksum does not match this benchmark.");
+  requireValue(integer(m.width, 8, 4096) && m.width % 4 === 0 && m.runs === 7 &&
+    (m.warmups === 3 && m.parameterSchema === undefined && m.parameterChecks === undefined || matrixV2 && m.warmups === 12) &&
+    integer(m.java, 17, 999) && Array.isArray(m.checks) && integer(m.checks.length, 1, 32) && m.checks.every(label) &&
+    m.reference === (matrixV2 || m.category === "ENCODER" ? references[m.category] : ""));
+  if (matrixV2) await checkProfile(m);
+  const r = m.runtime, p = m.project;
+  if (r !== undefined) requireValue(r && [r.os, r.arch, r.vm, r.javaVersion].every(label) &&
+    integer(r.processors, 1, 65536) && (r.cpu === "" || label(r.cpu)) &&
+    m.secondaryReference === (m.category === "ENCODER" ? secondaryReference : ""));
+  else requireValue(!matrixV2 && m.secondaryReference === undefined);
+  checkScaling(m);
+  if (m.sdk === "0.1.0") requireValue(p === undefined);
+  else requireValue(p && integer(p.files, 1, 64) && integer(p.classes, 1, 65536) &&
+    integer(p.compileMs, 0) && integer(p.sourceBytes, 1, 512 * 1024) && integer(p.libraries, 0, 256) &&
+    integer(p.libraryBytes, p.libraries, p.libraries ? 50 * 1024 * 1024 : 0));
+  requireValue(Array.isArray(m.rows) && m.rows.length === (matrixV2 ? workloads.length : 3));
+  const rows = m.rows.map((row, i) => readRow(row, i, m, matrixV2));
+  const names = ["Submitted", m.reference, m.secondaryReference].filter(Boolean).map(s => s.replace(/ \(SDK.*$/, ""));
+  const summary = typeof data.parameters === "string" ? data.parameters.trim() : "";
+  return {m, matrixV2, name: data.name, names, suite, rows, size: file.size, summary};
+}
+
+const number = n => n.toLocaleString("en-GB", {maximumFractionDigits: 2});
+const size = n => n < 1024 ? n + " B" : number(n / 1024) + " KiB";
+const time = n => n < 1000 ? n + " ns" : n < 1e6 ? number(n / 1000) + " µs" :
+  n < 1e9 ? number(n / 1e6) + " ms" : number(n / 1e9) + " s";
+const density = n => n.toLocaleString("en-GB", {maximumSignificantDigits: 4}) + " bits/base";
+const ratio = n => (n < .01 ? "<0.01" : number(n)) + "×";
+const allocation = method => method.stats?.allocatedBytes ?? -1;
+
+function facts(pairs, className = "definition") {
+  const list = element("dl", "", className);
+  for (const [label, value] of pairs) {
+    const item = element("div");
+    item.append(element("dt", label), element("dd", value));
+    list.append(item);
+  }
+  return list;
+}
+
+function detail(label, ...nodes) {
+  const box = element("details", "", "detail");
+  box.append(element("summary", label), ...nodes);
+  return box;
+}
+
+function makeTable(caption, headings, className) {
+  const table = element("table", "", className);
+  table.createCaption().textContent = caption;
+  const row = table.createTHead().insertRow();
+  for (const text of headings) {
+    const th = element("th", text);
+    th.scope = "col";
+    row.append(th);
+  }
+  table.createTBody();
+  return table;
+}
+
+function exactValues({m, matrixV2, names}, row) {
+  const wrap = element("div", "", "scroll exact");
+  wrap.tabIndex = 0;
+  wrap.setAttribute("role", "region");
+  wrap.setAttribute("aria-label", "Numerical measurements");
+  const timing = makeTable("Whole input times in nanoseconds", ["Method and phase", "Median",
+    ...(m.runtime ? ["Minimum", "Maximum"] : []), ...(matrixV2 ? ["MAD"] : [])]);
+  const rule = m.category === "CONSTRAINT";
+  const output = makeTable(rule ? "Input and allocation" : "Output and allocation",
+    ["Method", "Frames", "Bases", ...(rule ? [] : ["Bits/base"]), "Allocated bytes"]);
+  function add(table, label, values) {
+    const tr = table.tBodies[0].insertRow();
+    const th = element("th", label);
+    th.scope = "row";
+    tr.append(th);
+    for (const value of values) tr.append(element("td", value < 0 ? "Unavailable" :
+      Number.isInteger(value) ? number(value) : value.toLocaleString("en-GB", {maximumSignificantDigits: 4})));
+  }
+  row.methods.forEach((method, i) => {
+    const bases = method.frames * m.width;
+    for (const phase of rule ? ["forward"] : ["forward","reverse"]) {
+      const label = rule ? "evaluation" : phase === "forward" ? "encoding" : "decoding";
+      const values = [method[phase + "Ns"]];
+      if (m.runtime) values.push(method.stats[phase + "MinNs"], method.stats[phase + "MaxNs"]);
+      if (matrixV2) values.push(method.stats[phase + "MadNs"]);
+      add(timing, names[i] + " · " + label, values);
+    }
+    add(output, names[i], [method.frames, bases, ...(rule ? [] : [8 * row.bytes / bases]), allocation(method)]);
+  });
+  wrap.append(timing, output);
+  return wrap;
+}
+
+function metricsFor({m}) {
+  const rule = m.category === "CONSTRAINT";
+  const phase = (label, key) => ({label, key, read: method => method[key + "Ns"], format: time});
+  const metrics = [phase(rule ? "Evaluation" : "Encoding", "forward")];
+  if (!rule) metrics.push(phase("Decoding", "reverse"));
+  if (m.runtime) metrics.push({label: "Allocation", read: allocation, format: size});
+  if (!rule) {
+    metrics.push({label: "Density", read: (method, row) => 8 * row.bytes / (m.width * method.frames), format: density});
+    metrics.push({label: "Output size", read: method => method.frames * m.width, format: n => number(n) + " bases"});
+  }
+  return metrics;
+}
+
+function chart(report, row, metric) {
+  const {m, matrixV2, names} = report;
+  const {key, read, format} = metric;
+  const range = key && m.runtime;
+  const max = Math.max(1, ...row.methods.map(v => range ? v.stats[key + "MaxNs"] : read(v, row)));
+  const percent = value => value / max * 100 + "%";
+  const fragment = document.createDocumentFragment();
+  const submitted = read(row.methods[0], row);
+  for (const [i, method] of row.methods.entries()) {
+    const n = read(method, row);
+    const series = element("div", "", "series");
+    series.dataset.series = i;
+    const label = element("div");
+    label.append(element("strong", names[i], "legend"));
+    const axis = element("div", "", range ? "axis range" : "axis");
+    axis.setAttribute("aria-hidden", "true");
+    if (n >= 0) {
+      axis.style.setProperty("--value", percent(n));
+      axis.append(element("span", "", "bar"));
+    }
+    const value = element("div", "", "value");
+    value.append(element("strong", n < 0 ? "Unavailable" : format(n)));
+    if (range) {
+      const low = method.stats[key + "MinNs"], high = method.stats[key + "MaxNs"];
+      axis.style.setProperty("--low", percent(low));
+      axis.style.setProperty("--span", percent(high - low));
+      label.append(element("small", time(low) + " – " + time(high)));
+      if (matrixV2) value.append(element("small", "MAD " + time(method.stats[key + "MadNs"])));
+    }
+    if (key && i) label.append(element("small", "Submitted speed " + ratio(n / submitted)));
+    series.append(label, axis, value);
+    fragment.append(series);
+  }
+  if (row.methods.some(method => read(method, row) > 0)) {
+    const ticks = element("div", "", "ticks");
+    ticks.setAttribute("aria-hidden", "true");
+    const scale = element("div");
+    scale.append(element("span", "0"), element("span", format(max)));
+    ticks.append(scale);
+    fragment.append(ticks);
+  }
+  let note;
+  if (key) {
+    note = range ? "Diamonds mark medians. Lines span the shortest to longest run." : "Bars show the reported medians.";
+    if (names.length > 1) note += " Each speed ratio is the reference time divided by the submission time. Above 1× means the submission took less time.";
+  } else if (metric.label === "Allocation") note = "Median bytes allocated on the measuring thread per run. Unavailable means the JVM supplied no counter.";
+  else if (metric.label === "Density") note = "Input bits divided by all emitted bases, including final padding.";
+  else note = "Output includes every frame and its padding. The SDK measures the selected stage in isolation.";
+  fragment.append(element("p", note, "hint caption"));
+  const result = row.methods[0];
+  const rule = m.category === "CONSTRAINT";
+  const pairs = [[rule ? "Input frames" : "Submitted frames", number(result.frames)],
+    [rule ? "Input bases" : "Output bases", number(result.bases)]];
+  if (rule) pairs.push(["Flagged by submission", number(result.flagged) + " of " + number(result.frames)]);
+  else pairs.push(["Effective density", density(8 * row.bytes / result.bases)], ["One substitution", result.fault]);
+  fragment.append(facts(pairs, "facts"));
+  if (matrixV2 && key) fragment.append(element("p", "MAD is the median absolute deviation from the median time. Individual samples are not stored.", "notice"));
+  return fragment;
+}
+
+function resultsTable(report, rows, selected, metric, select) {
+  const max = Math.max(1, ...rows.flatMap(row => row.methods.map(method => metric.read(method, row))));
+  const outcome = report.m.category === "CONSTRAINT" ? "Flagged frames" : "One substitution";
+  const title = metric.label + (metric.key ? " medians" : "");
+  const table = makeTable(title + " · Bars use one scale across the visible rows.",
+    ["Workload", ...report.names, outcome], "workloads");
+  table.caption.append(element("span", " Select an input to inspect it above.", "interactive"));
+  for (const row of rows) {
+    const tr = table.tBodies[0].insertRow();
+    if (selected === row) tr.setAttribute("aria-current", "true");
+    const th = element("th");
+    th.scope = "row";
+    const button = element("button", row.family);
+    button.append(element("small", size(row.bytes)));
+    button.addEventListener("click", () => select(row));
+    th.append(button);
+    tr.append(th);
+    for (const [i, method] of row.methods.entries()) {
+      const n = metric.read(method, row);
+      const td = element("td", n < 0 ? "Unavailable" : metric.format(n));
+      td.dataset.series = i;
+      td.dataset.label = report.names[i];
+      if (n >= 0) {
+        td.style.setProperty("--value", n / max * 100 + "%");
+        td.append(element("span", "", "bar"));
+      }
+      tr.append(td);
+    }
+    const test = row.methods[0];
+    const result = element("td", test.flagged < 0 ? test.fault : number(test.flagged) + " of " + number(test.frames));
+    if (test.fault === "Undetected") result.className = "flag";
+    result.dataset.label = outcome;
+    tr.append(result);
+  }
+  return table;
+}
+
+function control(label, input) {
+  const group = element("div", "", "control");
+  input.setAttribute("aria-label", label);
+  group.append(element("span", label), input);
+  return group;
+}
+function choices(items, format, choose) {
+  const group = element("div", "", "choices");
+  group.setAttribute("role", "group");
+  items.forEach(item => {
+    const button = element("button", format(item));
+    button.addEventListener("click", () => choose(item));
+    group.append(button);
+  });
+  return group;
+}
+function selectChoice(group, index) {
+  Array.from(group.children).forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+}
+
+function explorer(report) {
+  const {rows} = report;
+  const families = [...new Set(rows.map(r => r.family))];
+  const sorted = rows.slice().sort((a,b) => families.indexOf(a.family) - families.indexOf(b.family) || a.bytes - b.bytes);
+  const metrics = metricsFor(report);
+  let selected = rows[0], metric = metrics[0], sizes;
+  const panel = element("section", "", "panel");
+  const controls = element("div", "", "row controls");
+  const dataset = element("select");
+  dataset.id = "workload";
+  for (const family of families) dataset.add(new Option(family));
+  const sizeControl = element("div");
+  const switchMetric = choices(metrics, item => item.label, item => { metric = item; update(); });
+  switchMetric.id = "metrics";
+  controls.append(control("Workload", dataset), sizeControl, control("Metric", switchMetric));
+  const comparison = element("div", "", "chart");
+  const heading = element("div", "", "row");
+  const title = element("h2");
+  title.tabIndex = -1;
+  const subtitle = element("span", "", "hint");
+  heading.append(title, subtitle);
+  heading.setAttribute("aria-live","polite");
+  const plots = element("div");
+  const exact = detail("Numerical measurements");
+  comparison.append(heading, plots, exact);
+  panel.append(controls, comparison);
+  const all = element("section", "", "panel");
+  const filter = element("select");
+  filter.id = "size-filter";
+  filter.setAttribute("aria-label", "Filter table by input size");
+  filter.add(new Option("All input sizes", "0"));
+  for (const bytes of [...new Set(rows.map(r => r.bytes))].sort((a,b) => a - b))
+    filter.add(new Option(size(bytes), bytes));
+  const metricFilter = element("select");
+  metricFilter.setAttribute("aria-label", "Metric for both comparisons");
+  for (const item of metrics) metricFilter.add(new Option(item.label));
+  metricFilter.addEventListener("change", () => { metric = metrics[metricFilter.selectedIndex]; update(); });
+  const headingAll = element("div", "", "row");
+  const filters = element("div", "", "table-controls");
+  filters.append(metricFilter, filter);
+  headingAll.append(element("h2", "Across workloads"), filters);
+  const overview = element("div");
+  all.append(headingAll, overview);
+
+  function drawTable() {
+    const visible = sorted.filter(r => !Number(filter.value) || r.bytes === Number(filter.value));
+    overview.replaceChildren(resultsTable(report, visible, selected, metric, row => {
+      chooseRow(row);
+      title.focus();
+      panel.scrollIntoView({block:"start"});
+    }));
+  }
+  function update() {
+    selectChoice(switchMetric, metrics.indexOf(metric));
+    metricFilter.selectedIndex = metrics.indexOf(metric);
+    title.textContent = metric.label + (metric.key ? " time" : "");
+    subtitle.textContent = selected.family + " · " + number(selected.bytes) + " bytes · " + selected.runs + " runs per method";
+    plots.replaceChildren(chart(report, selected, metric));
+    exact.replaceChildren(exact.firstElementChild, exactValues(report, selected));
+    drawTable();
+  }
+  function chooseRow(row) {
+    const variants = sorted.filter(r => r.family === row.family);
+    if (!sizes || selected.family !== row.family) {
+      sizes = choices(variants, item => size(item.bytes), chooseRow);
+      sizes.id = "input-size";
+      sizeControl.replaceChildren(control("Input size", sizes));
+    }
+    selected = row;
+    dataset.value = row.family;
+    selectChoice(sizes, variants.indexOf(row));
+    if (Number(filter.value) && Number(filter.value) !== row.bytes) filter.value = "0";
+    update();
+  }
+  dataset.addEventListener("change", () => chooseRow(rows.find(r => r.family === dataset.value && r.bytes === selected.bytes)
+    || rows.find(r => r.family === dataset.value)));
+  filter.addEventListener("change", drawTable);
+  chooseRow(selected);
+  return [panel, all];
+}
+
+function throughput(bytesPerSecond) {
+  if (bytesPerSecond >= 1024 ** 2) return number(bytesPerSecond / 1024 ** 2) + " MiB/s";
+  if (bytesPerSecond >= 1024) return number(bytesPerSecond / 1024) + " KiB/s";
+  return (bytesPerSecond < .01 ? "<0.01" : number(bytesPerSecond)) + " B/s";
+}
+
+function cpuScaling(report) {
+  const {m} = report;
+  const panel = element("section", "", "panel");
+  panel.id = "cpu-scaling";
+  const sample = m.rows[2];
+  panel.append(element("h2", "CPU scaling"), element("p", sample.dataset + " · " + number(sample.bytes) +
+    " bytes · " + m.warmups + " warm-ups and " + m.runs + " runs per CPU budget", "notice"));
+  if (m.scaling.length === 1)
+    panel.append(element("p", "Only the one-CPU baseline was measured. A comparison needs at least two CPU budgets.", "notice"));
+  const columns = ["CPU budget", "Throughput", "Speedup", "Efficiency", "Median time", "MAD"];
+  for (const {key, label} of metricsFor(report).filter(metric => metric.key)) {
+    const table = makeTable(label, columns, "scaling-table");
+    table.dataset.phase = key;
+    table.dataset.series = key === "forward" ? "0" : "1";
+    const baseline = m.scaling[0][key + "Ns"];
+    const fastest = Math.min(...m.scaling.map(row => row[key + "Ns"]));
+    for (const row of m.scaling) {
+      const tr = table.tBodies[0].insertRow();
+      const budget = element("th", row.parallelism + (row.parallelism === 1 ? " CPU" : " CPUs"));
+      budget.scope = "row";
+      tr.append(budget);
+      const ns = row[key + "Ns"];
+      const speedup = baseline / ns;
+      const efficiency = 100 * speedup / row.parallelism;
+      const cells = [throughput(sample.bytes * 1e9 / ns), ratio(speedup),
+        (efficiency < .01 ? "<0.01" : number(efficiency)) + "%", time(ns), time(row[key + "MadNs"])];
+      cells.forEach((value, i) => {
+        const cell = tr.insertCell();
+        cell.dataset.label = columns[i + 1];
+        cell.textContent = value;
+      });
+      const bar = element("span", "", "bar");
+      bar.style.setProperty("--value", 100 * fastest / ns + "%");
+      tr.cells[1].append(bar);
+    }
+    panel.append(table);
+  }
+  panel.append(element("p", "Throughput uses the original input size. Each bar compares it with the fastest rate " +
+    "in that phase. Speedup divides the one-CPU median by the measured median. Efficiency divides speedup by " +
+    "the CPU budget. MAD is the median absolute deviation.", "notice"));
+  return panel;
+}
+
+function parameters(m, summary) {
+  const literal = s => s.trim() === s && s ? s : JSON.stringify(s);
+  const box = detail("Parameters");
+  box.id = "parameters";
+  if (!m.parameterSchema) {
+    if (summary) box.append(element("p", summary));
+    const values = m.sdk === "0.4.0" ? Object.entries(m.config.parameters) : [];
+    if (values.length) box.append(element("strong", "Tested values"), facts(values.map(([k,v]) => [k, literal(v)])));
+    if (values.length || summary) return box;
+  }
+  if (!m.parameterSchema?.length) box.append(element("p", "No configurable parameters."));
+  for (const p of m.parameterSchema ?? []) {
+    const block = element("div", "", "parameter");
+    block.append(element("strong", p.label), element("code", p.name));
+    if (p.description) block.append(element("p", p.description));
+    const unit = p.unit ? " " + p.unit : "";
+    const values = [["Type", p.type], ["Default", literal(p.defaultValue) + unit],
+      ["Tested", literal(m.config.parameters[p.name]) + unit]];
+    if (p.minimum !== null || p.maximum !== null) {
+      const range = p.minimum === null ? "Up to " + p.maximum : p.maximum === null ? "At least " + p.minimum :
+        p.minimum + " to " + p.maximum;
+      values.push(["Range", range + unit]);
+    }
+    if (p.choices.length) values.push(["Choices", p.choices.map(literal).join(" · ")]);
+    block.append(facts(values));
+    box.append(block);
+  }
+  if (m.parameterChecks) box.append(element("p", "The SDK reports " + m.parameterChecks +
+    " parameter checks, including invalid inputs.", "hint"));
+  return box;
+}
+
+function methodology({m, matrixV2, suite, size: bytes, summary}) {
+  const columns = element("div", "", "columns");
+  const notes = element("section", "", "panel");
+  const checks = element("section", "", "panel");
+  const r = m.runtime, p = m.project;
+  const environment = [["Java", r ? r.javaVersion + " · " + r.vm : m.java], ["Export size", number(bytes) + " bytes"]];
+  if (r) environment.unshift(["System", r.os + " · " + r.arch],
+    ["Processor", (r.cpu || "Model unreported") + " · " + r.processors + " available"]);
+  if (matrixV2) environment.unshift(["Exported", m.createdAt], ["Profile", m.profile + " · seed " + m.seed],
+    ["Configuration", "Format " + m.config.formatVersion + " · parallelism " + m.config.parallelism]);
+  notes.append(element("h2", "Method and environment"),
+    element("p", "Each time covers one phase on the entire input. The SDK warms up each method " + m.warmups +
+      " times, then measures " + m.runs + " runs and reports the median." +
+      (m.rows.some(row => row.batches === 3) ? " Where more measurements were needed, another warm-up sequence preceded 14 additional runs. The median then uses all 21 runs." : "") +
+      (matrixV2 ? " The order of the methods rotates between runs." : "")));
+  if (m.runtime) notes.append(element("p", "Allocation covers the measuring thread during " +
+    (m.category === "CONSTRAINT" ? "evaluation" : "encoding and decoding together") +
+    ". It excludes the separate checks and does not measure peak memory."));
+  if (m.reference) notes.append(element("p", ({
+    ENCODER: "RotatingTre uses the SDK’s portable v1 codebook in ordered payload frames." +
+      (m.secondaryReference ? " Direct two-bit maps four bases per byte and pads the last frame with A." : ""),
+    ECC: "Triple repetition encodes each base three times and decodes each triple by majority vote.",
+    OPTIMISATION: "Pair swap exchanges neighbouring bases. Applying it twice restores the input.",
+    CONSTRAINT: "The reference flags frames with GC content outside 40–60%. The submitted rule may test a different property."
+  })[m.category]));
+  if (m.reference) notes.append(element("p", "Compare methods on the same input and settings. Evaluate correctness " +
+    "and error coverage separately from timing.", "hint"));
+  if (m.category !== "CONSTRAINT") notes.append(element("p",
+    "The SDK changes one base of the first frame after timing. Rejected means the decoder refused it. Recovered means " +
+    "the original input returned. Undetected means an incorrect result passed through."));
+  notes.append(facts(environment));
+  notes.append(parameters(m, summary));
+  if (p) notes.append(detail("Project and build", facts([["Java sources", p.files + " · " + size(p.sourceBytes)],
+    ["Compiled classes", number(p.classes)], ["Compilation", number(p.compileMs) + " ms"],
+    ["Maven libraries", p.libraries + " · " + size(p.libraryBytes)]])));
+  const list = element("ul", "", "checks");
+  for (const check of m.checks) list.append(element("li", check));
+  if (suite) list.append(element("li", suite));
+  const hashes = [["Source", m.sha256]];
+  if (matrixV2) hashes.push(["Configuration", m.configSha256], ...m.rows.map(row => [row.dataset, row.inputSha256]));
+  checks.append(element("h2", "Reported checks"), list, element("p",
+    "The viewer matched the source checksum" + (matrixV2 ? ", configuration checksum and workload fingerprints" : "") +
+    ". Anyone can edit a report and recalculate its checksums. These checks do not establish authorship or verify the measurements.", "hint"),
+    detail("SHA-256 fingerprints", facts(hashes, "definition hashes")));
+  columns.append(notes, checks);
+  return columns;
+}
+
+function show(report) {
+  const {name, m, rows} = report;
+  const title = element("div", "", "title");
+  const heading = element("h1", name);
+  heading.tabIndex = -1;
+  const context = element("div", "", "context");
+  const compatibility = element("p");
+  compatibility.id = "sdk-compatibility";
+  const latest = m.sdk === currentSdk;
+  compatibility.dataset.compatibility = latest ? "current" : "legacy";
+  compatibility.append(element("strong", "SDK " + m.sdk + " · " +
+    (latest ? "Current format" : "Earlier format supported")));
+  if (!latest) compatibility.append(" Updating is optional. To measure CPU scaling, export again with SDK " + currentSdk + ".");
+  context.append(element("strong", categories[m.category]), element("span", rows.length + " inputs"),
+    element("span", number(m.width) + " bases per frame"),
+    element("span", [...new Set(rows.map(row => row.runs))].sort((a,b) => a-b).join(" or ") + " runs per method"),
+    element("span", m.checks.length + " reported checks"));
+  title.append(element("div", "DNAContainer SDK · Benchmark report", "eyebrow"), heading,
+    element("p", m.algorithmId + " · v" + m.version), compatibility, context,
+    element("p", "These are the author’s local results. Timing depends on the machine and workload. Workspace performance may vary.", "notice"));
+  const sections = explorer(report);
+  if (m.scaling) sections.push(cpuScaling(report));
+  byId("report").replaceChildren(title, ...sections, methodology(report));
+  byId("welcome").hidden = true;
+  byId("report").hidden = document.querySelector("nav").hidden = false;
+  heading.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+// A newer selection or Close must invalidate any file read still in flight.
+let generation = 0;
+const picker = byId("file");
+async function load(files) {
+  const request = ++generation;
+  byId("message").textContent = "";
+  try {
+    requireValue(files.length === 1, "Choose one submission.json at a time.");
+    const report = await readReport(files[0]);
+    if (request === generation) show(report);
+  } catch (error) {
+    if (request !== generation) return;
+    byId("message").textContent = (error instanceof ReportError ? error.message :
+      "Unable to read this SDK export. Choose a valid UTF-8 submission.json.") +
+      (byId("report").hidden ? "" : " The previous report is still open.");
+    window.scrollTo(0,0);
+  }
+}
+for (const id of ["open","replace"]) byId(id).addEventListener("click", () => picker.click());
+picker.addEventListener("change", () => {
+  const files = Array.from(picker.files);
+  picker.value = "";
+  if (files.length) load(files);
+});
+window.addEventListener("dragover", event => {
+  event.preventDefault();
+  const valid = event.dataTransfer.types.includes("Files");
+  event.dataTransfer.dropEffect = valid ? "copy" : "none";
+  document.body.classList.toggle("drag", valid);
+});
+window.addEventListener("dragleave", event => {
+  if (!event.relatedTarget) document.body.classList.remove("drag");
+});
+window.addEventListener("drop", event => {
+  event.preventDefault();
+  document.body.classList.remove("drag");
+  if (event.dataTransfer.files.length) load(event.dataTransfer.files);
+});
+byId("close").addEventListener("click", () => {
+  generation++;
+  byId("report").replaceChildren();
+  byId("report").hidden = document.querySelector("nav").hidden = true;
+  byId("message").textContent = "";
+  byId("welcome").hidden = false;
+  byId("open").focus();
+});
+const theme = byId("theme");
+function setTheme(dark) {
+  document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  theme.setAttribute("aria-pressed", dark);
+}
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+theme.addEventListener("click", () => setTheme(theme.getAttribute("aria-pressed") !== "true"));
+byId("print").addEventListener("click", () => window.print());
+let folded = [];
+window.addEventListener("beforeprint", () => {
+  folded = [...document.querySelectorAll("#report details:not([open])")];
+  for (const box of folded) box.open = true;
+});
+window.addEventListener("afterprint", () => {
+  for (const box of folded) box.open = false;
+  folded = [];
+});
+</script>
+</body>
+</html>

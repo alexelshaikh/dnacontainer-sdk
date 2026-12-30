@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>DNAContainer SDK · Developer guide</title>
+  <link rel="stylesheet" href="sdk-guide.css">
+  <script defer src="sdk-guide.js"></script>
+</head>
+<body>
+<a class="skip" href="#quickstart">Skip to guide</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#quickstart">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="2.6">
+        <path stroke="#64deba" d="M7 3C7 16 25 16 25 29M7 29C7 16 25 16 25 3"/>
+        <path stroke="currentColor" d="M12 5h8M14 10h4M14 22h4M12 27h8"/>
+      </svg>DNAContainer <span>SDK</span>
+    </a>
+    <div class="bar-actions">
+      <!-- platform-guide -->
+      <button id="theme" hidden>Dark mode</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside id="sidebar" aria-label="Guide navigation">
+    <button id="menu" aria-expanded="false" aria-controls="navigation" hidden>Contents &amp; search</button>
+    <div id="navigation">
+      <div id="finder" hidden>
+        <label for="search">Search the guide</label>
+        <input id="search" type="search" autocomplete="off" placeholder="Try “parameters”">
+        <span id="matches" role="status"></span>
+        <div id="results"></div>
+      </div>
+      <nav id="contents" aria-label="Contents">
+        <h2>Start here</h2>
+        <a href="#quickstart">First export</a>
+        <a href="#create">Create a project</a>
+        <h2>Implementation</h2>
+        <a href="#contracts">Choose a category</a>
+        <a href="#parameters">Parameters</a>
+        <a href="#parallelism">Parallel execution</a>
+        <a href="#libraries">Classes &amp; libraries</a>
+        <h2>Verification</h2>
+        <a href="#tests">Tests &amp; export</a>
+        <a href="#benchmarks">Read the matrix</a>
+        <a href="#submit">Submit for review</a>
+        <h2>Reference</h2>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#api">Java API &amp; CLI</a>
+      </nav>
+      <!-- offline-report --><a class="jump" href="../report.html">Open offline report</a><!-- /offline-report -->
+    </div>
+  </aside>
+
+  <main>
+    <section id="quickstart">
+      <p class="eyebrow">Developer guide <span>Java SDK 0.5.0</span></p>
+      <h1>Build your first algorithm</h1>
+      <p class="lead">Start with ByteFrames, a working file encoder. The SDK tests it on your machine and packages the source, metadata and results in one <code>submission.json</code>. Nothing is uploaded.</p>
+      <!-- platform-download -->
+      <!-- submission-access -->
+      <div class="workflow">
+        <a href="#install"><b>01</b> Install</a><a href="#export"><b>02</b> Export</a><a href="#inspect"><b>03</b> Inspect</a>
+      </div>
+      <h2 id="install">Install the SDK</h2>
+      <p>Unpack the SDK ZIP. Open a terminal in the folder containing <code>mvnw</code>, <code>pom.xml</code> and <code>report.html</code>. Check that both commands show <strong>JDK 17 or newer</strong>.</p>
+      <pre><code>java -version
+javac -version</code></pre>
+      <div class="switch" role="group" aria-label="Commands for your operating system" hidden>
+        <button data-os="windows" aria-pressed="false">Windows PowerShell</button>
+        <button data-os="unix" aria-pressed="true">macOS / Linux</button>
+      </div>
+      <noscript><p>In PowerShell, replace <code>./mvnw</code> with <code>.\mvnw.cmd</code> throughout this guide.</p></noscript>
+      <pre><code data-command>./mvnw install</code></pre>
+      <p>The Maven Wrapper downloads Maven and dependencies on first use, runs the SDK tests and installs the SDK in your local Maven repository. Look for <strong>BUILD SUCCESS</strong>.</p>
+      <h2 id="export">Export ByteFrames</h2>
+      <p><strong>In IntelliJ IDEA</strong>, open the SDK folder as a Maven project. Wait for the import, choose <strong>Export ByteFrames</strong> in the run selector and click <strong>Run</strong>. You can also run this command from the SDK folder.</p>
+      <pre><code>java -jar target/dnacontainer-sdk-0.5.0.jar example/src/main/java/org/example/ByteFrames.java</code></pre>
+      <p class="note"><strong>Use trusted code.</strong> Export compiles and executes the project and its dependencies with your local permissions. Keep other authors’ submissions in an isolated review environment.</p>
+      <h2 id="inspect">Inspect your result</h2>
+      <p>Find <code>example/target/ByteFrames/submission.json</code> at the path printed in the console. Open <code>report.html</code> in the SDK folder, choose <strong>Open submission.json</strong> and select that file. The report works offline.</p>
+      <p>Check the required tests and select a workload under the <a href="#benchmarks">test matrix</a>. <strong>Preview only</strong> is expected for an example without authors and a license. You can try it without a portal account.</p>
+      <details>
+        <summary>Edit the example or run its JUnit tests in IntelliJ</summary>
+        <p>In the Maven tool window, link <code>example/pom.xml</code> and reload Maven projects. Look for <strong>sample-algorithms</strong>. Edit <code>ByteFrames.java</code> under <code>src/main/java/org/example</code> in that module. Open <code>ExampleTest</code> under <code>src/test/java</code> and click the run icon beside the class or a single test.</p>
+        <pre><code data-command>./mvnw -f example/pom.xml test</code></pre>
+      </details>
+    </section>
+
+    <section id="create">
+      <h2>Create a project</h2>
+      <p>After installation, run <strong>Create Algorithm</strong> in IntelliJ or launch the wizard from the SDK folder.</p>
+      <pre><code>java -jar target/dnacontainer-sdk-0.5.0.jar init</code></pre>
+      <ol>
+        <li>Choose a <a href="#contracts">category</a> and a <strong>new directory</strong>. The wizard creates the folder. An existing empty folder also counts as taken.</li>
+        <li>Enter the display name, a unique ID, implementation version, Java package and class. You can enter <a href="#credits">authors and license</a> now or before review.</li>
+        <li>Open the new <code>pom.xml</code> as a Maven project. Keep the starter test passing as you replace the sample code under <code>src/main/java</code>. Add your own tests under <code>src/test/java</code>.</li>
+        <li>Run the tests and choose <strong>Export</strong> followed by your class name in IntelliJ. The project README gives the exact file paths.</li>
+      </ol>
+      <details id="terminal">
+        <summary>Create, test and export MyEncoder from a terminal</summary>
+        <p>Run all three commands from the <strong>SDK folder</strong>. Replace the example ID and names for your implementation. Run the first command once. It creates a sibling folder named <code>my-encoder</code>.</p>
+        <pre><code>java -jar target/dnacontainer-sdk-0.5.0.jar init --directory ../my-encoder --category ENCODER --name "My encoder" --id org.example.my-encoder --package org.example.encoder --class MyEncoder --version 1.0.0</code></pre>
+        <p>After editing <code>../my-encoder/src/main/java/org/example/encoder/MyEncoder.java</code>, repeat these two steps.</p>
+        <pre><code data-command>./mvnw -f ../my-encoder/pom.xml test</code></pre>
+        <pre><code>java -jar target/dnacontainer-sdk-0.5.0.jar ../my-encoder/src/main/java/org/example/encoder/MyEncoder.java</code></pre>
+        <p>Open <code>../my-encoder/target/MyEncoder/submission.json</code> in the report viewer.</p>
+      </details>
+      <h3 id="identity">Keep the three identifiers straight</h3>
+      <dl>
+        <dt>Algorithm ID</dt><dd>A stable name for your algorithm family, such as <code>org.example.my-encoder</code>. Use your own namespace, 3–64 lowercase letters, digits, dots or hyphens. Start with a letter. Avoid consecutive dots and a trailing dot.</dd>
+        <dt>Implementation version</dt><dd>A release of your code, such as <code>1.0.0</code>. Increase it for a new release. Keep it for a requested revision of the same submission.</dd>
+        <dt>Format version</dt><dd>How stored frames are interpreted. The current workspace profile uses <code>1</code>. Preserve the exact build and settings needed to read existing workspaces.</dd>
+      </dl>
+    </section>
+
+    <section id="contracts">
+      <h2>Choose a category</h2>
+      <p>Each project exports one public entry class in a named package, with a public no-argument constructor. Its <code>descriptor()</code> declares the identity, supported backends, targets and parameters. Use <code>Map&lt;String,String&gt;</code> for settings and <code>String</code> for a digital frame of A, C, G and T.</p>
+      <p>For workspace use, support <strong>Classic and Native</strong> with format version 1. Choose the stage that matches your work. The example links open Java source.</p>
+      <details id="encoder">
+        <summary>File encoding <span>Bytes to ordered frames</span></summary>
+        <p><code>--category ENCODER</code> · <code>Category.FILE_ENCODER</code> · targets <code>file</code> and <code>text</code></p>
+        <p><a href="../example/src/main/java/org/example/ByteFrames.java">ByteFrames.java</a> turns bytes 27 and 228 into <code>ACGTTGCA</code> at width 8. Implement <code>FileEncoderPlugin</code> and return an <code>OrderedFrameCodec</code> from <code>open</code>.</p>
+        <ul>
+          <li>A positive width divisible by four holds exactly <code>width / 4</code> bytes per full frame. Return <code>ceil(bytes / (width / 4))</code> frames, zero for empty input. Pad the final frame to full width. Return the requested limit as the only sizing checkpoint.</li>
+          <li>Keep order stable across independent batches of up to 512 KiB and 65,536 frames. The host numbers and aligns frames.</li>
+          <li>Implement <code>decodeChunk</code> for one batch. In <code>decodeFrames</code>, also verify object length and SHA-256. Reject malformed, truncated or corrupted input.</li>
+        </ul>
+      </details>
+      <details id="ecc">
+        <summary>Error correction <span>Protect the payload</span></summary>
+        <p><code>--category ECC</code> · <code>Category.ERROR_CORRECTION</code> · target <code>payload</code></p>
+        <p><a href="../example/src/main/java/org/example/TripleCopy.java">TripleCopy.java</a> encodes <code>AC</code> as <code>AAACCC</code>. Majority decoding recovers <code>AC</code> from <code>ATACCG</code>. Two errors in one triple can defeat recovery.</p>
+        <p>Implement <code>ErrorCorrectionPlugin</code>. Declare the input length with <code>capacity(part, bases, settings)</code> and return a reversible transform from <code>codec(bases, settings)</code>. For workspace payloads, accept a protected width divisible by 12 and return one third of that width as capacity. Review checks recovery from a single substitution.</p>
+      </details>
+      <details id="optimisation">
+        <summary>DNA optimisation <span>Transform and reverse</span></summary>
+        <p><code>--category OPTIMISATION</code> · <code>Category.OPTIMISATION</code> · target <code>payload</code></p>
+        <p><a href="../example/src/main/java/org/example/SwapPairs.java">SwapPairs.java</a> changes <code>ACGT</code> to <code>CATG</code>. Applying it again restores the input. An odd last base stays in place.</p>
+        <p>Implement <code>DnaOptimisationPlugin</code>. Return zero from <code>overhead(settings)</code> and a length-preserving reversible transform from <code>codec(settings)</code>. The host supplies complete data frames with a width divisible by four.</p>
+      </details>
+      <details id="constraint">
+        <summary>DNA constraint <span>Flag a strand</span></summary>
+        <p><code>--category CONSTRAINT</code> · <code>Category.CONSTRAINT</code> · target <code>strand</code></p>
+        <p><a href="../example/src/main/java/org/example/LengthLimit.java">LengthLimit.java</a> implements <code>DnaConstraintPlugin</code>. Return a repeatable bit mask from <code>violations(settings, strand)</code>. Zero passes. Any set bit flags the strand in the quality report. Leave the input unchanged.</p>
+      </details>
+      <details id="workspace-stages">
+        <summary>How the stages work together in a workspace</summary>
+        <p>Export and submit each algorithm separately. On Classic and Native, users can combine any file encoder with one community optimisation, one payload correction method and up to eight report-only constraints with different IDs. Each selection keeps its own version and parameters.</p>
+        <p>On write, the host applies community optimisation and then community correction to the whole file data frame, including its identifier, before GC padding and permutation. Reading reverses these steps. Treat the frame as a sequence of bases. Its internal layout depends on the selected file encoder.</p>
+        <p>For example, ByteFrames, SwapPairs and TripleCopy can share a definition. With 130 bases available, the host combines a 16-base frame number and 24 bases from ByteFrames. SwapPairs rearranges all 40 bases. TripleCopy produces 120 bases and the host fills the remaining ten with A. Other file encoders use their own identifiers.</p>
+        <p>Community correction replaces built-in payload Reed–Solomon. Classic address protection stays separate. Community constraints inspect the final address and payload together, excluding primers. Overlapping checks count a flagged strand once in the overall total.</p>
+      </details>
+      <p class="note">The SDK also accepts experiments outside these workspace profiles. Reviewers check workspace compatibility for all supported parameter values before activation.</p>
+    </section>
+
+    <section id="parameters">
+      <h2>Parameters</h2>
+      <p>A parameter gives the workspace owner a choice. For example, a constraint can flag strands longer than a chosen limit. Declare its type, default and valid range in the descriptor. Use <code>List.of()</code> for an algorithm with no settings.</p>
+      <h3>Declare the rule in Java</h3>
+      <pre><code>List.of(new Parameter("limit", "Maximum length", "integer", "8",
+        1L, 16384L, "Flag frames longer than this limit.",
+        "bases", List.of()))</code></pre>
+      <p>The stable key is <code>limit</code>. Users see <strong>Maximum length</strong>, the explanation and the unit <strong>bases</strong>. Resolve supplied settings with <code>descriptor().resolve(settings)</code> to apply defaults and reject invalid values or unknown names.</p>
+      <h3>Prove the boundary in a test</h3>
+      <p>Add this method inside <code>ExampleTest</code> in the example module. The default allows eight bases. With an explicit limit of three, the fourth base triggers a violation.</p>
+      <pre><code>@Test
+void lengthBoundary() {
+    var rule = new LengthLimit();
+    var settings = rule.descriptor().resolve(Map.of("limit", "3"));
+    assertEquals(0, rule.violations(Map.of(), "ACGT"));
+    assertEquals(0, rule.violations(settings, "ACG"));
+    assertEquals(1, rule.violations(settings, "ACGT"));
+}</code></pre>
+      <p>The export shows the schema and test results. After activation, users choose values under <strong>Algorithm parameters</strong> in a container definition. A workspace and its archive retain the resolved values and build identity.</p>
+      <details>
+        <summary>Supported types and limits</summary>
+        <p>Defaults and supplied values are strings. An <code>integer</code> uses decimal text with inclusive bounds. Use <code>null</code> for a missing bound. A <code>boolean</code> accepts <code>true</code> or <code>false</code>. A <code>string</code> accepts free text or up to 16 distinct choices including the default. Use two null bounds for booleans and strings.</p>
+        <p>Allow up to 16 parameters, 400 characters per description, 32 per unit and 1,024 per value. The schema and the combined names and resolved values each have an 8 KiB UTF-8 limit.</p>
+      </details>
+    </section>
+
+    <section id="parallelism">
+      <h2>Parallel execution</h2>
+      <p>Sequential code works in all four categories. To process independent frames concurrently, use the SDK’s <code>ExecutionContext</code>. The service assigns a CPU allowance to each call within the account budget. Other operations can share that budget, so a later read may receive fewer CPUs than the write.</p>
+      <pre><code>import java.util.function.IntFunction;
+import org.dnacontainer.sdk.ExecutionContext;
+
+class Frames {
+    static String[] encode(int count, IntFunction&lt;String&gt; encodeFrame) {
+        String[] result = new String[count];
+        ExecutionContext.current().parallelFor(0, count, i -&gt; {
+            result[i] = encodeFrame.apply(i);
+        });
+        return result;
+    }
+}</code></pre>
+      <ul>
+        <li><code>parallelism()</code> includes the caller. Outside a managed call the default is one. Avoid independent thread pools and parallel streams.</li>
+        <li><code>parallelFor</code> includes the start, excludes the end and waits for completion. Nested loops run sequentially. Give each task a distinct output slot to preserve order.</li>
+        <li>Check <code>AlgorithmPlugin.checkCancelled()</code> during long loops. Keep calls independent and the output identical at every CPU level.</li>
+      </ul>
+      <p>Read <a href="../example/src/main/java/org/example/ParallelFrames.java">ParallelFrames.java</a> or run <strong>Export ParallelFrames</strong>. To cap the local scaling test at four CPUs, run this from the SDK folder.</p>
+      <pre><code>java -jar target/dnacontainer-sdk-0.5.0.jar example/src/main/java/org/example/ParallelFrames.java --max-parallelism 4</code></pre>
+      <p><code>--max-parallelism</code> accepts 1–8 and defaults to 8. This controls <a href="#scaling">local measurements</a> only. The server allocates CPUs independently. The required compatibility check always compares one and two logical workers.</p>
+    </section>
+
+    <section id="libraries">
+      <h2>Classes &amp; libraries</h2>
+      <p>Select the entry class once. Place its helpers under the same module’s <code>src/main/java</code> in folders matching their packages. The exporter follows the Java sources the compiler loads. Check for missing dependencies if you use reflection, generated sources or resource files. The exporter cannot discover those reliably.</p>
+      <p>Declare external libraries in the module’s <code>pom.xml</code>. Try <a href="../math-example/src/main/java/org/example/ranked/RankedFrames.java">RankedFrames.java</a> with its helpers and Apache Commons Math. Run both commands from the SDK folder.</p>
+      <pre><code data-command>./mvnw -f math-example/pom.xml verify</code></pre>
+      <pre><code>java -jar target/dnacontainer-sdk-0.5.0.jar math-example/src/main/java/org/example/ranked/RankedFrames.java</code></pre>
+      <p>Submit only <code>math-example/target/RankedFrames/submission.json</code>. It records the coordinates, sizes and SHA-256 checksums of the resolved compile and runtime JARs, including transitive dependencies in classpath order. Test libraries and third-party binaries stay local. Reviewers need the exact matching JARs for the isolated build.</p>
+      <details id="limits">
+        <summary>Size limits for a single submission</summary>
+        <dl>
+          <dt>Complete JSON</dt><dd>1 MiB including the report</dd>
+          <dt>Java files</dt><dd>64 including the entry class, 512 KiB combined normalized UTF-8</dd>
+          <dt>Source field</dt><dd>640 KiB including paths and library references</dd>
+          <dt>External libraries</dt><dd>256 resolved JARs, 50 MiB combined</dd>
+          <dt>Test report</dt><dd>64,000 characters</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section id="tests">
+      <h2>Tests &amp; export</h2>
+      <h3>1. Run your JUnit tests</h3>
+      <p>From <strong>your generated project folder</strong>, run your tests on every change. Maven writes test results to <code>target/surefire-reports</code>. A test run alone produces no submission.</p>
+      <pre><code data-command>./mvnw test</code></pre>
+      <p>Add cases for empty inputs, boundary sizes, invalid data, parameter combinations and cancellation during work. Use <code>ContractChecks</code> to reuse the SDK’s round-trip, sizing and concurrency checks. For a focused test in the bundled examples, run this from the <strong>SDK folder</strong>.</p>
+      <pre><code data-command>./mvnw -f example/pom.xml "-Dtest=ExampleTest#evaluationUsesResolvedParameters" test</code></pre>
+      <h3>2. Export the current source</h3>
+      <p>Run the IntelliJ export or the <a href="#terminal">export command</a>. The SDK compiles a fresh copy of the selected Java source against the Java 17 API. It runs its own mandatory checks independently of your JUnit suite.</p>
+      <ul>
+        <li><strong>All categories</strong> must pass checks for metadata, deterministic results, concurrent calls, cancellation and parameter validation. The SDK varies one parameter at a time.</li>
+        <li><strong>Parallel compatibility</strong> requires identical output at one and two logical workers. Each must read what the other wrote. Constraints must return the same flags.</li>
+        <li><strong>Encoders</strong> must pass sizing, format, integrity and malformed-input tests. A fresh decoder must recover the bytes. Ordered frames are checked separately at widths 4, 116 and 128, and with a 512 KiB batch at width 32.</li>
+        <li><strong>Reversible steps</strong> must honour capacity or overhead and recover the original. <strong>Constraints</strong> must report repeatable violations.</li>
+      </ul>
+      <p class="note"><strong>Check the console before importing.</strong> A failed check or benchmark round trip stops export. A previous successful file may still exist at the same path. Only use the output after the current run succeeds.</p>
+    </section>
+
+    <section id="benchmarks">
+      <h2>Read the matrix</h2>
+      <p>Choose the same workload, direction, width and settings on both sides. The main matrix measures 12 synthetic workloads with default parameters and one logical worker. A factor compares median elapsed times for the same operation.</p>
+      <figure>
+        <figcaption>Example · Encoding the same input</figcaption>
+        <div class="row"><span>Reference</span><i class="full"></i><b>8 ms</b></div>
+        <div class="row"><span>Your encoder</span><i class="half"></i><b>4 ms</b></div>
+        <p><strong>8 ms ÷ 4 ms = 2×</strong> &nbsp; Your encoder took half the time in this run.</p>
+      </figure>
+      <h3>What is the reference?</h3>
+      <p><strong>RotatingTre (SDK, portable v1)</strong> uses the full portable byte codebook with variable-length codewords. Its rotating ternary method adapts Goldman et al. (2013), DOI <code>10.1038/nature11875</code>. <strong>Direct two-bit (SDK)</strong> maps every pair of bits to one base, four bases per byte. Both use ordered, A-padded frames and verify SHA-256. They omit workspace identifiers, length fields and CRC-8.</p>
+      <p>Error correction uses triple repetition with majority decoding. Optimisation uses a pair swap. The constraint reference flags GC fractions outside 40–60%. Compare protection, density and rule coverage separately. Faster timings alone tell you little about those properties.</p>
+      <h3 id="deviation">Why did the server flag a deviation?</h3>
+      <p>The reviewer compares the server factor with your SDK factor per workload and direction. With <strong>2× locally</strong> and <strong>1.1× on the server</strong>, the factor fell by 45% because <code>(1.1 / 2 − 1) × 100 = −45</code>. The label uses the absolute difference.</p>
+      <dl>
+        <dt>Verified</dt><dd>Up to 20% difference</dd>
+        <dt>Deviation</dt><dd>Above 20% through 40%</dd>
+        <dt>Significant deviation</dt><dd>Above 40%. This is a review threshold. It has no statistical significance test.</dd>
+        <dt>Inconclusive</dt><dd>Results do not match for comparison, or relative median absolute deviation exceeds 15% for either method on either side.</dd>
+      </dl>
+      <p>If many rows differ, check the selected reference, Java version, CPU model and background load. Repeat with the same settings on an idle machine. A timing difference alone never blocks export or determines approval.</p>
+      <details>
+        <summary>Workloads, warm-up, variability and density</summary>
+        <p>Three input families use all byte values, zeros and seeded random bytes at 256, 4,096 and 16,384 bytes. Alternating bits, sparse bytes and repeated UTF-8 text add three 4,096-byte cases.</p>
+        <p>After 12 warm-ups, the SDK measures seven runs. Median absolute deviation (MAD) describes the typical distance from the median. Above 15% relative MAD, it warms up again and adds 14 measured runs once, pooling 21 samples. A difference above 20% against the primary reference can also trigger a server retry. Encoders use RotatingTre as the primary reference.</p>
+        <p>Density divides original bits by all output bases including padding. Allocated bytes cover the measuring thread during one run. Other threads, native memory and peak memory are outside that metric.</p>
+      </details>
+      <h3 id="scaling">CPU scaling compares your code with itself</h3>
+      <p>The separate 16 KiB seeded random test measures 1, 2, 4 and 8 CPUs up to the smaller of your local limit and available processors. Speedup divides your one-CPU median by your median at the selected level. At four CPUs, a drop from 8 ms to 4 ms yields <strong>2× speedup</strong> and <strong>50% efficiency</strong>.</p>
+      <p>Short tasks can slow down as scheduling costs rise. Server verification runs within a one-CPU quota. It checks logical compatibility at both settings. Higher-CPU timings remain local measurements.</p>
+    </section>
+
+    <section id="submit">
+      <h2>Submit for review</h2>
+      <p>Submitting requires access to a participating installation. You can develop and test without an account. Use synthetic data. Review the included source, credits, dependencies and machine information before sharing. The local credential scan can miss private information.</p>
+      <h3 id="credits">Add credits in the project</h3>
+      <p>Fill in <code>submission.properties</code> in UTF-8 beside your module’s <code>pom.xml</code>. For ByteFrames, copy <code>example/submission.properties.example</code> to <code>example/submission.properties</code>. Enter the actual authors and the license that applies to your implementation, then export again.</p>
+      <pre><code>authors=
+license=</code></pre>
+      <p>The SDK and its examples use <code>Apache-2.0</code>. Your project needs its own accurate credits and license. These fields can appear in the catalog. Optional fields include <code>description</code>, <code>institution</code>, <code>methodReference</code>, <code>doi</code>, <code>projectUrl</code>, <code>limitations</code> and <code>buildInstructions</code>. Use <code>methodReference</code> to distinguish a published method from the people who wrote this implementation.</p>
+      <h3>Import one file</h3>
+      <ol>
+        <li>Where submissions are enabled, sign in and choose <strong>Algorithms → Submit an algorithm → Import submission.json</strong>. Select the file named in the successful export.</li>
+        <li>Check the catalog preview and private review material. The portal displays the exported fields read-only. For changes, edit the SDK project, export again and choose <strong>Replace SDK export</strong>.</li>
+        <li>Choose <strong>Check availability</strong>, confirm your rights and select <strong>Submit for review</strong>. To continue later, <strong>Save draft</strong> keeps one private copy for 30 days after the last save.</li>
+      </ol>
+      <p>An administrator reviews the source and isolated checks, then decides whether to approve and activate the build. If asked for a revision, keep the same ID, implementation version, name and category. Choose <strong>Import revised submission.json</strong>, answer each review point and confirm your rights again before <strong>Submit revision</strong>.</p>
+      <div class="platform-link"><!-- platform-submit --></div>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>Troubleshooting</h2>
+      <details id="source-root">
+        <summary>IntelliJ says “Java file is located outside of the module source root”</summary>
+        <p>Install the SDK, then link the <strong>module’s</strong> Maven file. For ByteFrames use <code>example/pom.xml</code>. For RankedFrames use <code>math-example/pom.xml</code>. Reload Maven and verify that the module SDK is a JDK 17 or newer. Keep the implementation under <code>src/main/java</code> and the example launcher under <code>src/test/java</code>.</p>
+      </details>
+      <details id="install-error">
+        <summary>The wrapper, SDK JAR or a dependency is missing</summary>
+        <p>Run <a href="#install">install</a> in the unpacked SDK folder first. On macOS or Linux run <code>chmod +x mvnw</code> if needed. If Maven cannot resolve the SDK, check that the project and SDK use the same local Maven repository. For external libraries, make Maven available on the path or set <code>MAVEN_HOME</code> in the run configuration.</p>
+      </details>
+      <details id="duplicate-id">
+        <summary>The algorithm ID or version is already in use</summary>
+        <p>Check <strong>My submissions</strong>. For your own fork of ByteFrames, give it a unique ID in the Java <code>Descriptor</code>. Increasing the version alone cannot claim another author’s ID. For your own <a href="#identity">new release</a>, keep your ID and increment the implementation version. Export again.</p>
+      </details>
+      <details id="mismatch">
+        <summary>The SDK test matrix does not match the source or version</summary>
+        <p>The matrix is tied to the source, library references and identity. Check the descriptor and export again from the current project. Use the exact path printed on success and leave the JSON intact.</p>
+      </details>
+      <details id="preview">
+        <summary>Preview only, or an export is still missing after tests</summary>
+        <p><a href="#credits">Supply authors and license</a> in the module, then run <strong>Export</strong>. Maven <code>test</code> alone only writes the JUnit results. If an export stops, fix the first failure in the console. For a credential warning, remove private data from the indicated source or metadata and inspect the file again.</p>
+      </details>
+      <details id="width">
+        <summary>Frame width or parallel compatibility failed</summary>
+        <p>Start with width 192. TripleCopy needs a multiple of 12 for a whole number of bytes. Ordered encoders must also support the fixed workspace checks, including width 4. For parallel mismatches, check output order, shared mutable state and whether a fresh decoder can read the other CPU level’s output.</p>
+      </details>
+    </section>
+
+    <section id="api">
+      <h2>Java API &amp; CLI</h2>
+      <p>Use <code>org.dnacontainer.sdk</code> for the plugin interfaces, descriptor, parameters and execution context. Use <code>org.dnacontainer.sdk.testing</code> for <code>ContractChecks</code> and <code>SubmissionExport</code>.</p>
+      <h3>Export from a Java launcher</h3>
+      <p>For the <a href="#terminal">MyEncoder project</a>, save this launcher as <code>src/test/java/org/example/encoder/Export.java</code>. Adapt the package and class name for your own plugin.</p>
+      <pre><code>package org.example.encoder;
+
+import org.dnacontainer.sdk.testing.SubmissionExport;
+
+public class Export {
+    public static void main(String[] args) throws java.io.IOException {
+        SubmissionExport.from(MyEncoder.class).maxParallelism(4).export();
+    }
+}</code></pre>
+      <h3>Generate the full API reference</h3>
+      <p>From the SDK folder, run Javadoc and open <code>target/apidocs/index.html</code> in your browser.</p>
+      <pre><code>javadoc --release 17 -quiet -notimestamp -encoding UTF-8 -d target/apidocs -sourcepath src/main/java -subpackages org.dnacontainer.sdk</code></pre>
+      <h3>Check the installed version and wizard options</h3>
+      <pre><code>java -jar target/dnacontainer-sdk-0.5.0.jar --version
+java -jar target/dnacontainer-sdk-0.5.0.jar init --help</code></pre>
+      <p>For export, pass the entry file followed by any options. <code>--width</code> sets the benchmark width from 8 to 4,096 bases in multiples of four, default 192. <code>--authors</code> and <code>--license</code> override the properties file. <code>--output</code> chooses the destination file.</p>
+      <p>SDK 0.5.0 produces <code>dna-submission-v3</code> with matrix v2 and CPU scaling. The portal also reads 0.4.0, 0.2.0 and 0.1.0 exports. To include scaling in an older project, install this SDK and export from source again.</p>
+    </section>
+    <footer>
+      <span>DNAContainer SDK 0.5.0 · Beta · Apache-2.0</span>
+      <!-- platform-notices -->
+      <a href="#quickstart">Back to top ↑</a>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

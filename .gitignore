@@ -1,0 +1,44 @@
+# Maven and local build output
+target/
+out/
+*.class
+*.log
+hs_err_pid*
+__pycache__/
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/dists/
+
+# Editor settings
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+
+# Local settings and credentials
+.env
+.env.*
+*.env
+.m2/
+secrets/
+secrets.properties
+settings.xml
+settings-security.xml
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Drafts and exports include plugin source and may contain personal details
+submission.properties
+drafts/
+exports/
+draft*.json
+submission*.json
+*.submission.json
+.submission-*.tmp
+submission*.pdf

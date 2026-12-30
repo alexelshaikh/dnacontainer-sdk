@@ -1,0 +1,18 @@
+# Copy this file to submission.properties beside this module's pom.xml (UTF-8).
+# These details are shared by all exports from this module unless overridden.
+# Supply the implementation authors and applicable license before submitting.
+# The bundled examples use Apache-2.0.
+authors=
+license=
+
+# Optional fields. Remove the leading # to set a value.
+# institution=
+# methodReference=
+# doi=
+# projectUrl=
+# description=
+# limitations=
+# costModel=
+# examples=
+# dependencies=
+# buildInstructions=

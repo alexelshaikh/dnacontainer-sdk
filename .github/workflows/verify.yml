@@ -1,0 +1,31 @@
+name: Verify SDK
+
+"on":
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        java: ['17', '21', '25']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the wrapper runs directly from a fresh checkout
+        if: runner.os == 'Linux'
+        run: test -x ./mvnw
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Package the SDK and verify all exports from the ZIP with an empty Maven repository
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -I -B .github/package_sdk.py --verify
